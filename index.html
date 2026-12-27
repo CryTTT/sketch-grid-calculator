@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sketch Grid — Architectural cm Calculator</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Inspector Rail -->
+    <aside class="rail">
+      <div class="rail-top">
+        <div class="brand-row">
+          <div class="brand-name">
+            <span class="brand-dot"></span>
+            <span>Sketch Grid</span>
+          </div>
+          <button type="button" id="btnTheme" class="icon-btn" title="Toggle Dark / Light Studio" aria-label="Toggle theme">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Reference Image -->
+        <div class="group">
+          <div class="group-label">
+            <span>Reference</span>
+            <span id="ratioTag" class="mono">3:2</span>
+          </div>
+          <div id="dropzone" class="dropzone">
+            <div id="thumbBox" class="thumb">IMG</div>
+            <div class="drop-info">
+              <div id="fileTitle" class="drop-title">Drop reference image</div>
+              <div id="fileMeta" class="drop-meta mono">3072 × 2048 px</div>
+            </div>
+            <input id="fileInput" type="file" accept="image/*" hidden />
+          </div>
+          <div class="inline-px">
+            <div class="input-wrap has-unit">
+              <input id="refW" type="number" min="1" step="1" value="3072" aria-label="Reference width in pixels" />
+              <span class="input-unit">px</span>
+            </div>
+            <span>×</span>
+            <div class="input-wrap has-unit">
+              <input id="refH" type="number" min="1" step="1" value="2048" aria-label="Reference height in pixels" />
+              <span class="input-unit">px</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paper Sheet -->
+        <div class="group">
+          <div class="group-label">
+            <span>Sheet</span>
+            <span id="orientTag" class="mono">Landscape</span>
+          </div>
+          <div id="presetChips" class="seg">
+            <button type="button" class="seg-btn" data-preset="A0" data-active="false">A0</button>
+            <button type="button" class="seg-btn" data-preset="A1" data-active="true">A1</button>
+            <button type="button" class="seg-btn" data-preset="A2" data-active="false">A2</button>
+            <button type="button" class="seg-btn" data-preset="A3" data-active="false">A3</button>
+            <button type="button" class="seg-btn" data-preset="A4" data-active="false">A4</button>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="sheetW">Width</label>
+              <div class="input-wrap has-unit">
+                <input id="sheetW" type="number" min="5" step="0.1" value="84.1" />
+                <span class="input-unit">cm</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="sheetH">Height</label>
+              <div class="input-wrap has-unit">
+                <input id="sheetH" type="number" min="5" step="0.1" value="59.4" />
+                <span class="input-unit">cm</span>
+              </div>
+            </div>
+          </div>
+          <label class="toggle-line">
+            <span>Auto-match image orientation</span>
+            <input id="autoOrient" type="checkbox" checked />
+          </label>
+        </div>
+
+        <!-- Grid & Margin -->
+        <div class="group">
+          <div class="group-label">
+            <span>Grid &amp; Margins</span>
+            <span class="mono">cm</span>
+          </div>
+          <div class="row-2" style="margin-bottom: 8px;">
+            <div class="field">
+              <label for="cols">Columns</label>
+              <div class="input-wrap">
+                <input id="cols" type="number" min="1" max="50" step="1" value="15" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="rows">Rows</label>
+              <div class="input-wrap">
+                <input id="rows" type="number" min="1" max="50" step="1" value="10" />
+              </div>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="minMargin">Min margin</label>
+              <div class="input-wrap has-unit">
+                <input id="minMargin" type="number" min="0" max="15" step="0.1" value="1.0" />
+                <span class="input-unit">cm</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="rulerSelect">Scale length</label>
+              <select id="rulerSelect">
+                <option value="30" selected>30 cm</option>
+                <option value="50">50 cm</option>
+                <option value="60">60 cm</option>
+                <option value="100">100 cm</option>
+              </select>
+            </div>
+          </div>
+          <div id="sqPills" class="sq-pills"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div class="rail-actions">
+        <button type="button" id="btnPrintStrip" class="btn-primary">Print 1:1 A4 Ruler Strip</button>
+        <div class="export-row">
+          <button type="button" id="btnExportBlack" class="btn-ghost" disabled>Black Grid PNG</button>
+          <button type="button" id="btnExportWhite" class="btn-ghost" disabled>White Grid PNG</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Studio Canvas -->
+    <main class="workspace">
+      <header class="stage-header">
+        <div id="stageTabs" class="tabs">
+          <button type="button" class="tab" data-tab="full" data-active="true">Blueprint</button>
+          <button type="button" class="tab" data-tab="corner" data-active="false">Corner</button>
+          <button type="button" class="tab" data-tab="ruler" data-active="false">Marking</button>
+        </div>
+        <div id="metricsInline" class="metrics-inline"></div>
+      </header>
+
+      <section class="stage-body">
+        <div id="cropPill" class="crop-pill" style="display: none;"></div>
+        <div id="svgStage" class="svg-frame"></div>
+
+        <!-- Easy Marking Bar (visible only on Marking tab) -->
+        <div id="markingBar" class="marking-bar" style="display: none;"></div>
+
+        <!-- Collapsible Proof Drawer -->
+        <div id="proofDrawer" class="proof-drawer"></div>
+
+        <!-- Floating Minimal Control Bar -->
+        <div class="stage-controls">
+          <label id="artToggleWrap">
+            <input id="showArt" type="checkbox" checked />
+            <span>Artwork</span>
+          </label>
+          <label id="zeroToggleWrap" style="display: none;">
+            <input id="zeroAtMargin" type="checkbox" checked />
+            <span>Zero at Grid Border</span>
+          </label>
+          <label id="shiftToggleWrap" style="display: none;">
+            <input id="oneDecimalShift" type="checkbox" />
+            <span>1.5 / 1.6 cm Margins</span>
+          </label>
+          <span class="sep"></span>
+          <button type="button" id="btnToggleProof">Math Proof</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hidden on screen, printed 1:1 true scale on A4 -->
+  <div id="printSheet"></div>
+
+  <script defer src="./math.js"></script>
+  <script defer src="./blueprint.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
