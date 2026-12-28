@@ -75,6 +75,8 @@
     g3dDesc: document.getElementById("g3dDesc"),
     g3dBadge: document.getElementById("g3dBadge"),
     g3dPlayBtn: document.getElementById("g3dPlayBtn"),
+    g3dMuteBtn: document.getElementById("g3dMuteBtn"),
+    g3dAudio: document.getElementById("g3dAudio"),
     g3dScrub: document.getElementById("g3dScrub"),
     g3dClock: document.getElementById("g3dClock"),
     g3dChapters: document.getElementById("g3dChapters")
@@ -124,6 +126,19 @@
       },
       onPlayStateChange: function (isPlaying) {
         el.g3dPlayBtn.textContent = isPlaying ? "Pause" : "Play";
+        if (el.g3dAudio) {
+          if (isPlaying) {
+            try {
+              if (Math.abs(el.g3dAudio.currentTime - g3dController.getTime()) > 0.25) {
+                el.g3dAudio.currentTime = g3dController.getTime();
+              }
+              const pr = el.g3dAudio.play();
+              if (pr && pr.catch) pr.catch(function () {});
+            } catch (_) {}
+          } else {
+            el.g3dAudio.pause();
+          }
+        }
       }
     });
 
@@ -328,6 +343,9 @@
 
     if (g3dController && g3dController.isPlaying()) {
       g3dController.pause();
+    }
+    if (el.g3dAudio && !el.g3dAudio.paused) {
+      el.g3dAudio.pause();
     }
 
     el.artToggleWrap.style.display = isRuler ? "none" : "inline-flex";
@@ -569,16 +587,31 @@
     else g3dController.play();
   });
 
+  if (el.g3dMuteBtn && el.g3dAudio) {
+    el.g3dMuteBtn.addEventListener("click", function () {
+      el.g3dAudio.muted = !el.g3dAudio.muted;
+      el.g3dMuteBtn.textContent = el.g3dAudio.muted ? "Muted" : "Sound On";
+    });
+  }
+
   el.g3dScrub.addEventListener("input", function () {
     if (!g3dController) return;
+    const t = Number(el.g3dScrub.value);
     g3dController.pause();
-    g3dController.seek(Number(el.g3dScrub.value));
+    g3dController.seek(t);
+    if (el.g3dAudio) {
+      try { el.g3dAudio.currentTime = t; } catch (_) {}
+    }
   });
 
   el.g3dChapters.querySelectorAll(".chap-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
       if (!g3dController) return;
-      g3dController.seek(Number(btn.dataset.t));
+      const t = Number(btn.dataset.t);
+      g3dController.seek(t);
+      if (el.g3dAudio) {
+        try { el.g3dAudio.currentTime = t; } catch (_) {}
+      }
       if (!g3dController.isPlaying()) g3dController.play();
     });
   });

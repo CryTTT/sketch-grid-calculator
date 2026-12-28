@@ -168,10 +168,12 @@
           <div class="guide3d-controls">
             <div class="guide3d-transport">
               <button type="button" id="g3dPlayBtn" class="guide3d-play">Pause</button>
+              <button type="button" id="g3dMuteBtn" class="guide3d-dl" title="Toggle voiceover &amp; sound">Sound On</button>
               <input id="g3dScrub" class="guide3d-scrub" type="range" min="0" max="38" step="0.05" value="0" aria-label="3D guide timeline" />
               <span id="g3dClock" class="guide3d-clock mono">00:00 / 00:38</span>
               <a class="guide3d-dl" href="./sketch-grid-explainer.mp4" download="sketch-grid-explainer.mp4">MP4</a>
             </div>
+            <audio id="g3dAudio" src="./explainer-audio.mp3" preload="metadata"></audio>
             <div id="g3dChapters" class="guide3d-chapters">
               <button type="button" class="chap-btn" data-t="0.0" data-chap="1" data-active="true">01 Verify</button>
               <button type="button" class="chap-btn" data-t="5.6" data-chap="2" data-active="false">02 Cut</button>
