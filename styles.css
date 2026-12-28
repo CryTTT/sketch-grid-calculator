@@ -878,6 +878,238 @@ select:focus {
   color: var(--surface);
 }
 
+/* 1:1 On-Screen Calibration & Light-Table Mode */
+.screen1-wrap {
+  width: 100%;
+  max-width: 980px;
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.screen1-wrap.open {
+  display: flex;
+}
+
+.s1-card {
+  background: #ffffff;
+  color: #161615;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+}
+
+.s1-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.s1-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #161615;
+}
+
+.s1-sub {
+  font-size: 12px;
+  color: #57554f;
+  margin-top: 2px;
+}
+
+.s1-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  border: 1px solid #d9d6cc;
+  background: #f8f7f4;
+  color: #57554f;
+}
+
+.s1-pill.ok {
+  border-color: rgba(4, 120, 87, 0.35);
+  background: rgba(16, 185, 129, 0.1);
+  color: #047857;
+}
+
+.s1-pill.warn {
+  border-color: rgba(200, 75, 40, 0.35);
+  background: rgba(200, 75, 40, 0.08);
+  color: #c84b28;
+}
+
+.s1-diag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #57554f;
+}
+
+.s1-chip {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid #dedcd4;
+  background: #f8f7f4;
+  color: #3a3934;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.s1-chip:hover {
+  border-color: #161615;
+  color: #161615;
+}
+
+.s1-chip[data-active="true"] {
+  background: #161615;
+  border-color: #161615;
+  color: #ffffff;
+}
+
+.s1-diag-input {
+  width: 68px !important;
+  padding: 4px 7px !important;
+  font-size: 12px !important;
+  border-radius: 6px !important;
+  border: 1px solid #dedcd4 !important;
+  background: #ffffff !important;
+  color: #161615 !important;
+}
+
+.s1-ruler-box {
+  width: 100%;
+  overflow-x: auto;
+  padding: 10px 4px;
+  border: 1px solid #ebe9e2;
+  border-radius: 8px;
+  background: #ffffff;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.s1-cal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.s1-cal-bar input[type="range"] {
+  flex: 1;
+  min-width: 160px;
+  accent-color: #c84b28;
+  cursor: pointer;
+}
+
+.s1-step-btn {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #d9d6cc;
+  background: #f8f7f4;
+  color: #161615;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.s1-step-btn:hover {
+  border-color: #161615;
+}
+
+.s1-gauges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.s1-gauge-card {
+  border: 1px solid #ebe9e2;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+}
+
+.s1-gauge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  color: #57554f;
+  margin-bottom: 6px;
+}
+
+.s1-gauge-head strong {
+  color: #c84b28;
+}
+
+/* Fullscreen Pure White Light-Table Overlay */
+.lighttable-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #ffffff;
+  color: #161615;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 24px;
+  overflow: auto;
+}
+
+.lighttable-overlay.open {
+  display: flex;
+}
+
+.lighttable-overlay.locked .lt-body {
+  pointer-events: none;
+  user-select: none;
+}
+
+.lt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ebe9e2;
+}
+
+.lt-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 26px;
+  padding: 18px 0;
+}
+
+.lt-section-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b6961;
+  margin-bottom: 6px;
+}
+
 /* Print 1:1 A4 Ruler Strip */
 #printSheet {
   display: none;

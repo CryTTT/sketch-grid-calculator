@@ -145,6 +145,7 @@
           <button type="button" class="tab" data-tab="full" data-active="true">Blueprint</button>
           <button type="button" class="tab" data-tab="corner" data-active="false">Corner</button>
           <button type="button" class="tab" data-tab="ruler" data-active="false">Marking</button>
+          <button type="button" class="tab" data-tab="screen1" data-active="false">1:1 Screen</button>
           <button type="button" class="tab" data-tab="guide3d" data-active="false">3D Guide</button>
         </div>
         <div id="metricsInline" class="metrics-inline"></div>
@@ -153,6 +154,54 @@
       <section class="stage-body">
         <div id="cropPill" class="crop-pill" style="display: none;"></div>
         <div id="svgStage" class="svg-frame"></div>
+
+        <!-- True 1:1 On-Screen Calibration & Paper-Marking Light Table (visible on 1:1 Screen tab) -->
+        <div id="screen1Wrap" class="screen1-wrap">
+          <div class="s1-card">
+            <div class="s1-head">
+              <div>
+                <div class="s1-title">1. Calibrate Your Screen to Exact 1:1 Scale</div>
+                <div id="s1ScreenInfo" class="s1-sub mono">Detecting display...</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="s1StatusPill" class="s1-pill warn">Verify 10.0 cm below</span>
+                <button type="button" id="s1ModeRuler" class="s1-chip" data-active="true">10.0 cm Ruler</button>
+                <button type="button" id="s1ModeCard" class="s1-chip" data-active="false">8.56 cm Card</button>
+              </div>
+            </div>
+
+            <div class="s1-diag-row">
+              <span>Quick screen size:</span>
+              <div id="s1DiagChips" style="display:inline-flex;flex-wrap:wrap;gap:5px;"></div>
+              <input id="s1DiagCustom" class="s1-diag-input mono" type="number" min="5" max="60" step="0.1" placeholder='in"' title="Custom screen diagonal in inches" />
+            </div>
+
+            <div id="s1CalRulerBox" class="s1-ruler-box"></div>
+
+            <div class="s1-cal-bar">
+              <button type="button" class="s1-step-btn mono" data-delta="-0.5">−0.5</button>
+              <button type="button" class="s1-step-btn mono" data-delta="-0.1">−0.1</button>
+              <input id="s1Slider" type="range" min="22" max="95" step="0.05" value="37.8" aria-label="Pixels per centimeter calibration" />
+              <button type="button" class="s1-step-btn mono" data-delta="0.1">+0.1</button>
+              <button type="button" class="s1-step-btn mono" data-delta="0.5">+0.5</button>
+              <span id="s1PxReadout" class="mono" style="font-size:12px;font-weight:700;min-width:86px;text-align:right;">37.80 px/cm</span>
+              <button type="button" id="s1ConfirmBtn" class="btn-primary" style="width:auto;padding:6px 12px;">Confirm 10.0 cm ✓</button>
+            </div>
+          </div>
+
+          <div class="s1-card">
+            <div class="s1-head">
+              <div>
+                <div class="s1-title">2. Mark Paper Directly From Screen (No Printer Needed)</div>
+                <div id="s1StripSummary" class="s1-sub">Lay a paper edge or scrap strip directly along the lines below and tick off each mark.</div>
+              </div>
+              <button type="button" id="s1FullscreenBtn" class="btn-primary" style="width:auto;padding:7px 14px;">Fullscreen Light-Table</button>
+            </div>
+
+            <div id="s1MarginGauges" class="s1-gauges-row"></div>
+            <div id="s1GridStripBox" class="s1-ruler-box"></div>
+          </div>
+        </div>
 
         <!-- Live Interactive 3D Explainer Stage (visible on 3D Guide tab) -->
         <div id="guide3dWrap" class="guide3d-wrap">
@@ -212,12 +261,41 @@
     </main>
   </div>
 
+  <!-- Fullscreen Pure-White 1:1 Backlit Light-Table Overlay -->
+  <div id="lighttableOverlay" class="lighttable-overlay">
+    <div class="lt-bar">
+      <div>
+        <strong style="font-size:14px;">1:1 Screen Light-Table</strong>
+        <span id="ltMeta" class="mono" style="font-size:12px;color:#57554f;margin-left:10px;"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" id="ltLockBtn" class="s1-chip" data-active="false">Lock Touch/Scroll</button>
+        <button type="button" id="ltExitBtn" class="btn-primary" style="width:auto;padding:6px 14px;">Exit (Esc)</button>
+      </div>
+    </div>
+    <div class="lt-body">
+      <div style="width:100%;">
+        <div class="lt-section-label">1:1 Margin Gauges — Align Sheet Edge to Black Line &amp; Mark Red Line</div>
+        <div id="ltMarginGauges" class="s1-gauges-row" style="margin-bottom:0;"></div>
+      </div>
+      <div style="width:100%;">
+        <div id="ltStripLabel" class="lt-section-label">1:1 Grid Marking Strip</div>
+        <div id="ltGridStrip" style="overflow-x:auto;padding:6px 0;"></div>
+      </div>
+      <div style="width:100%;opacity:0.85;">
+        <div class="lt-section-label">10.0 cm Live Scale Check</div>
+        <div id="ltCheckBar" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden on screen, printed 1:1 true scale on A4 -->
   <div id="printSheet"></div>
 
   <script defer src="./vendor/three.min.js"></script>
   <script defer src="./math.js"></script>
   <script defer src="./blueprint.js"></script>
+  <script defer src="./screen1to1.js"></script>
   <script defer src="./explainer3d.js"></script>
   <script defer src="./app.js"></script>
 </body>

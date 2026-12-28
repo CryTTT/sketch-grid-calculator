@@ -6,6 +6,8 @@
 
   const GM = window.GridMath;
   const GB = window.GridBlueprint;
+  const S1 = window.Screen1to1;
+  const savedCal = S1 ? S1.loadCalibration() : { pxPerCm: 37.8, calibrated: false, sameScreen: true, diagInches: "" };
 
   const state = {
     preset: "A1",
@@ -27,7 +29,13 @@
     activeTab: "full",
     showArt: true,
     zeroAtMargin: true,
-    proofOpen: false
+    proofOpen: false,
+    screenPxPerCm: savedCal.pxPerCm,
+    screenCalibrated: savedCal.calibrated && savedCal.sameScreen,
+    screenCalMode: "ruler",
+    screenDiagInches: savedCal.diagInches || "",
+    lighttableOpen: false,
+    lighttableLocked: false
   };
 
   const el = {
@@ -79,7 +87,30 @@
     g3dAudio: document.getElementById("g3dAudio"),
     g3dScrub: document.getElementById("g3dScrub"),
     g3dClock: document.getElementById("g3dClock"),
-    g3dChapters: document.getElementById("g3dChapters")
+    g3dChapters: document.getElementById("g3dChapters"),
+    screen1Wrap: document.getElementById("screen1Wrap"),
+    s1ScreenInfo: document.getElementById("s1ScreenInfo"),
+    s1StatusPill: document.getElementById("s1StatusPill"),
+    s1ModeRuler: document.getElementById("s1ModeRuler"),
+    s1ModeCard: document.getElementById("s1ModeCard"),
+    s1DiagChips: document.getElementById("s1DiagChips"),
+    s1DiagCustom: document.getElementById("s1DiagCustom"),
+    s1CalRulerBox: document.getElementById("s1CalRulerBox"),
+    s1Slider: document.getElementById("s1Slider"),
+    s1PxReadout: document.getElementById("s1PxReadout"),
+    s1ConfirmBtn: document.getElementById("s1ConfirmBtn"),
+    s1StripSummary: document.getElementById("s1StripSummary"),
+    s1MarginGauges: document.getElementById("s1MarginGauges"),
+    s1GridStripBox: document.getElementById("s1GridStripBox"),
+    s1FullscreenBtn: document.getElementById("s1FullscreenBtn"),
+    lighttableOverlay: document.getElementById("lighttableOverlay"),
+    ltMeta: document.getElementById("ltMeta"),
+    ltLockBtn: document.getElementById("ltLockBtn"),
+    ltExitBtn: document.getElementById("ltExitBtn"),
+    ltMarginGauges: document.getElementById("ltMarginGauges"),
+    ltStripLabel: document.getElementById("ltStripLabel"),
+    ltGridStrip: document.getElementById("ltGridStrip"),
+    ltCheckBar: document.getElementById("ltCheckBar")
   };
 
   let g3dController = null;
@@ -326,13 +357,67 @@
     `;
   }
 
+  function renderScreen1to1(res) {
+    if (!S1 || !el.screen1Wrap) return;
+    const info = S1.getScreenInfo();
+    const px = state.screenPxPerCm;
+    const estWidthCm = (info.sw / px).toFixed(1);
+    const estHeightCm = (info.sh / px).toFixed(1);
+    el.s1ScreenInfo.textContent = `Detected ${info.physW}×${info.physH} px (CSS ${info.sw}×${info.sh} · ${info.dpr.toFixed(2)}× scale) · ~${estWidthCm} × ${estHeightCm} cm display — keep browser zoom at 100%`;
+
+    el.s1StatusPill.className = state.screenCalibrated ? "s1-pill ok" : "s1-pill warn";
+    el.s1StatusPill.textContent = state.screenCalibrated ? "Calibrated & Saved ✓" : "Verify 10.0 cm below";
+    el.s1ModeRuler.dataset.active = state.screenCalMode === "ruler" ? "true" : "false";
+    el.s1ModeCard.dataset.active = state.screenCalMode === "card" ? "true" : "false";
+
+    el.s1DiagChips.innerHTML = S1.COMMON_DIAGONALS.map(function (d) {
+      const act = String(state.screenDiagInches) === String(d.inches);
+      return `<button type="button" class="s1-chip mono" data-diag="${d.inches}" data-active="${act ? "true" : "false"}">${d.label}</button>`;
+    }).join("");
+
+    el.s1DiagChips.querySelectorAll(".s1-chip").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const inches = Number(btn.dataset.diag);
+        state.screenDiagInches = inches;
+        el.s1DiagCustom.value = inches;
+        state.screenPxPerCm = S1.estimatePxPerCmFromDiagonal(inches);
+        state.screenCalibrated = false;
+        S1.saveCalibration(state.screenPxPerCm, false, state.screenDiagInches);
+        renderScreen1to1(GM.calculate(state));
+      });
+    });
+
+    el.s1Slider.value = px.toFixed(2);
+    el.s1PxReadout.textContent = `${px.toFixed(2)} px/cm`;
+    el.s1CalRulerBox.innerHTML = S1.buildCalibrationRulerSvg(px, state.screenCalMode);
+
+    const availPx = el.s1GridStripBox.clientWidth || Math.min(window.innerWidth - 360, 900);
+    const strip = S1.buildGridStripSvg(res, px, availPx);
+    el.s1StripSummary.innerHTML = `Fits <strong>${strip.fitSquares} exact squares (${GM.fmtCm(strip.stripCm)} cm)</strong> on this panel — repeat <strong>${strip.repeatsX}× across</strong>, <strong>${strip.repeatsY}× down</strong>. Use Fullscreen Light-Table for maximum width.`;
+    el.s1MarginGauges.innerHTML = S1.buildMarginGaugesSvg(res, px);
+    el.s1GridStripBox.innerHTML = strip.svg;
+
+    // Also keep Fullscreen Light-Table synced when open
+    if (state.lighttableOpen) {
+      const fullAvail = Math.max(320, window.innerWidth - 64);
+      const fullStrip = S1.buildGridStripSvg(res, px, fullAvail);
+      el.ltMeta.textContent = `${px.toFixed(2)} px/cm · Square ${GM.fmtCm(res.squareCm)} cm · Margins L/R ${GM.fmtCm(res.marginLeftCm)} cm, T/B ${GM.fmtCm(res.marginTopCm)} cm`;
+      el.ltMarginGauges.innerHTML = S1.buildMarginGaugesSvg(res, px);
+      el.ltStripLabel.textContent = `1:1 Grid Marking Strip — ${fullStrip.fitSquares} Squares (${GM.fmtCm(fullStrip.stripCm)} cm) · Repeat ${fullStrip.repeatsX}× Across, ${fullStrip.repeatsY}× Down`;
+      el.ltGridStrip.innerHTML = fullStrip.svg;
+      el.ltCheckBar.innerHTML = S1.buildCalibrationRulerSvg(px, "ruler");
+    }
+  }
+
   function renderStage(res) {
     const isRuler = state.activeTab === "ruler";
     const is3d = state.activeTab === "guide3d";
+    const isScreen1 = state.activeTab === "screen1";
 
-    el.svgStage.style.display = is3d ? "none" : "block";
+    el.svgStage.style.display = is3d || isScreen1 ? "none" : "block";
     el.guide3dWrap.className = is3d ? "guide3d-wrap open" : "guide3d-wrap";
-    el.stageControls.style.display = is3d ? "none" : "flex";
+    el.screen1Wrap.className = isScreen1 ? "screen1-wrap open" : "screen1-wrap";
+    el.stageControls.style.display = is3d || isScreen1 ? "none" : "flex";
 
     if (is3d) {
       requestAnimationFrame(function () {
@@ -346,6 +431,13 @@
     }
     if (el.g3dAudio && !el.g3dAudio.paused) {
       el.g3dAudio.pause();
+    }
+
+    if (isScreen1) {
+      requestAnimationFrame(function () {
+        renderScreen1to1(res);
+      });
+      return;
     }
 
     el.artToggleWrap.style.display = isRuler ? "none" : "inline-flex";
@@ -620,7 +712,101 @@
     if (g3dController && state.activeTab === "guide3d") {
       g3dController.resize();
     }
+    if (state.activeTab === "screen1" || state.lighttableOpen) {
+      const res = GM.calculate(state);
+      if (res.valid) renderScreen1to1(res);
+    }
   });
+
+  // 1:1 Screen Calibration & Light-Table Controls
+  if (S1 && el.screen1Wrap) {
+    el.s1ModeRuler.addEventListener("click", function () {
+      state.screenCalMode = "ruler";
+      const res = GM.calculate(state);
+      if (res.valid) renderScreen1to1(res);
+    });
+    el.s1ModeCard.addEventListener("click", function () {
+      state.screenCalMode = "card";
+      const res = GM.calculate(state);
+      if (res.valid) renderScreen1to1(res);
+    });
+    el.s1Slider.addEventListener("input", function () {
+      state.screenPxPerCm = Number(el.s1Slider.value);
+      state.screenCalibrated = false;
+      S1.saveCalibration(state.screenPxPerCm, false, state.screenDiagInches);
+      const res = GM.calculate(state);
+      if (res.valid) renderScreen1to1(res);
+    });
+    document.querySelectorAll(".s1-step-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const delta = Number(btn.dataset.delta);
+        state.screenPxPerCm = Math.max(22, Math.min(95, Math.round((state.screenPxPerCm + delta) * 100) / 100));
+        state.screenCalibrated = false;
+        S1.saveCalibration(state.screenPxPerCm, false, state.screenDiagInches);
+        const res = GM.calculate(state);
+        if (res.valid) renderScreen1to1(res);
+      });
+    });
+    el.s1DiagCustom.addEventListener("change", function () {
+      const inches = Number(el.s1DiagCustom.value);
+      if (inches >= 5 && inches <= 60) {
+        state.screenDiagInches = inches;
+        state.screenPxPerCm = S1.estimatePxPerCmFromDiagonal(inches);
+        state.screenCalibrated = false;
+        S1.saveCalibration(state.screenPxPerCm, false, inches);
+        const res = GM.calculate(state);
+        if (res.valid) renderScreen1to1(res);
+      }
+    });
+    el.s1ConfirmBtn.addEventListener("click", function () {
+      state.screenCalibrated = true;
+      S1.saveCalibration(state.screenPxPerCm, true, state.screenDiagInches);
+      const res = GM.calculate(state);
+      if (res.valid) renderScreen1to1(res);
+    });
+
+    function openLightTable() {
+      state.lighttableOpen = true;
+      state.lighttableLocked = false;
+      el.ltLockBtn.dataset.active = "false";
+      el.ltLockBtn.textContent = "Lock Touch/Scroll";
+      el.lighttableOverlay.className = "lighttable-overlay open";
+      if (el.lighttableOverlay.requestFullscreen) {
+        el.lighttableOverlay.requestFullscreen().catch(function () {});
+      }
+      const res = GM.calculate(state);
+      if (res.valid) renderScreen1to1(res);
+    }
+
+    function closeLightTable() {
+      state.lighttableOpen = false;
+      state.lighttableLocked = false;
+      el.lighttableOverlay.className = "lighttable-overlay";
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+    }
+
+    el.s1FullscreenBtn.addEventListener("click", openLightTable);
+    el.ltExitBtn.addEventListener("click", closeLightTable);
+    el.ltLockBtn.addEventListener("click", function () {
+      state.lighttableLocked = !state.lighttableLocked;
+      el.ltLockBtn.dataset.active = state.lighttableLocked ? "true" : "false";
+      el.ltLockBtn.textContent = state.lighttableLocked ? "Locked (Tap to Unlock)" : "Lock Touch/Scroll";
+      el.lighttableOverlay.className = state.lighttableLocked
+        ? "lighttable-overlay open locked"
+        : "lighttable-overlay open";
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && state.lighttableOpen) closeLightTable();
+    });
+    document.addEventListener("fullscreenchange", function () {
+      if (state.lighttableOpen) {
+        const res = GM.calculate(state);
+        if (res.valid) renderScreen1to1(res);
+      }
+    });
+  }
 
   syncInputs();
   update();
