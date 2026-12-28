@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sketch Grid 3D Explainer Render Stage (1920x1080)</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #eae7e0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+    }
+    #gl {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    /* Editorial Swiss Motion Graphics HUD */
+    .hud-top-left {
+      position: absolute;
+      top: 48px;
+      left: 56px;
+      max-width: 780px;
+      pointer-events: none;
+    }
+    .hud-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #c84b28;
+      margin-bottom: 10px;
+    }
+    .hud-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: #c84b28;
+    }
+    .hud-title {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #161615;
+      line-height: 1.12;
+      margin: 0 0 10px 0;
+    }
+    .hud-desc {
+      font-size: 22px;
+      font-weight: 450;
+      color: #4f4d47;
+      line-height: 1.38;
+      margin: 0;
+    }
+    .hud-badge {
+      position: absolute;
+      top: 48px;
+      right: 56px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #d9d6cc;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #161615;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    .hud-brand {
+      position: absolute;
+      bottom: 34px;
+      left: 56px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #6b6961;
+    }
+    .hud-time {
+      position: absolute;
+      bottom: 34px;
+      right: 56px;
+      font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+      font-size: 16px;
+      font-weight: 600;
+      color: #6b6961;
+    }
+    .hud-bar-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: rgba(22, 22, 21, 0.1);
+    }
+    .hud-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #c84b28;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="gl"></div>
+    <div class="hud-top-left">
+      <div class="hud-step"><span class="hud-dot"></span><span id="hudStep">01 / 06</span></div>
+      <h1 id="hudTitle" class="hud-title">Verify 1:1 Print Scale</h1>
+      <p id="hudDesc" class="hud-desc"></p>
+    </div>
+    <div id="hudBadge" class="hud-badge">10.0 cm Check Bar</div>
+    <div class="hud-brand">SKETCH GRID CALCULATOR · A1 (84.1 × 59.4 cm) · 15 × 10 GRID</div>
+    <div id="hudTime" class="hud-time">00:00 / 00:38</div>
+    <div class="hud-bar-track"><div id="hudBar" class="hud-bar-fill"></div></div>
+  </div>
+
+  <script src="./vendor/three.min.js"></script>
+  <script src="./math.js"></script>
+  <script src="./explainer3d.js"></script>
+  <script>
+    const res = window.GridMath.calculate({
+      refWidthPx: 3072,
+      refHeightPx: 2048,
+      sheetWidthCm: 84.1,
+      sheetHeightCm: 59.4,
+      cols: 15,
+      rows: 10,
+      minMarginCm: 1.0,
+      stepCm: 0.1,
+      useOneDecimalShift: false,
+      rulerLengthCm: 30
+    });
+
+    const hudStep = document.getElementById("hudStep");
+    const hudTitle = document.getElementById("hudTitle");
+    const hudDesc = document.getElementById("hudDesc");
+    const hudBadge = document.getElementById("hudBadge");
+    const hudTime = document.getElementById("hudTime");
+    const hudBar = document.getElementById("hudBar");
+
+    function fmtClock(sec) {
+      const s = Math.floor(sec);
+      return "00:" + String(s).padStart(2, "0");
+    }
+
+    const controller = window.SketchExplainer3D.create(document.getElementById("gl"), res, {
+      pixelRatio: 1,
+      preserveDrawingBuffer: true,
+      onUpdateHud: function (info) {
+        hudStep.textContent = info.chapter.step;
+        hudTitle.textContent = info.chapter.title;
+        hudDesc.textContent = info.chapter.desc;
+        hudBadge.textContent = info.badge;
+        hudTime.textContent = fmtClock(info.time) + " / " + fmtClock(info.duration);
+        hudBar.style.width = (info.progress * 100).toFixed(3) + "%";
+      }
+    });
+
+    controller.resize(1920, 1080);
+    window.renderFrameAt = function (t) {
+      controller.setTime(t);
+    };
+    window.DURATION = controller.DURATION;
+  </script>
+</body>
+</html>

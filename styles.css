@@ -686,6 +686,198 @@ select:focus {
   line-height: 1.55;
 }
 
+/* Interactive 3D Guide Stage */
+.guide3d-wrap {
+  width: 100%;
+  max-width: 940px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide3d-wrap.open {
+  display: flex;
+}
+
+.guide3d-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #e0dcd2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.guide3d-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.guide3d-hud-tl {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  max-width: 58%;
+  pointer-events: none;
+}
+
+.guide3d-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #c84b28;
+  margin-bottom: 3px;
+}
+
+.guide3d-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: #c84b28;
+}
+
+.guide3d-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #161615;
+  line-height: 1.18;
+}
+
+.guide3d-desc {
+  font-size: 12px;
+  color: #4f4d47;
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+  .guide3d-title { font-size: 14px; }
+  .guide3d-desc { display: none; }
+}
+
+.guide3d-badge {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d9d6cc;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #161615;
+  pointer-events: none;
+}
+
+.guide3d-controls {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.guide3d-transport {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide3d-play {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: none;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 66px;
+}
+
+.guide3d-play:hover {
+  opacity: 0.88;
+}
+
+.guide3d-scrub {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.guide3d-clock {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.guide3d-dl {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 130ms, color 130ms;
+}
+
+.guide3d-dl:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.guide3d-chapters {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+@media (max-width: 720px) {
+  .guide3d-chapters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.chap-btn {
+  padding: 5px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 130ms;
+}
+
+.chap-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.chap-btn[data-active="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
 /* Print 1:1 A4 Ruler Strip */
 #printSheet {
   display: none;

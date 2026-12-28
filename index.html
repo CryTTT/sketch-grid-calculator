@@ -145,6 +145,7 @@
           <button type="button" class="tab" data-tab="full" data-active="true">Blueprint</button>
           <button type="button" class="tab" data-tab="corner" data-active="false">Corner</button>
           <button type="button" class="tab" data-tab="ruler" data-active="false">Marking</button>
+          <button type="button" class="tab" data-tab="guide3d" data-active="false">3D Guide</button>
         </div>
         <div id="metricsInline" class="metrics-inline"></div>
       </header>
@@ -152,6 +153,35 @@
       <section class="stage-body">
         <div id="cropPill" class="crop-pill" style="display: none;"></div>
         <div id="svgStage" class="svg-frame"></div>
+
+        <!-- Live Interactive 3D Explainer Stage (visible on 3D Guide tab) -->
+        <div id="guide3dWrap" class="guide3d-wrap">
+          <div class="guide3d-viewport">
+            <div id="guide3dGl" class="guide3d-gl"></div>
+            <div class="guide3d-hud-tl">
+              <div class="guide3d-step mono"><span class="guide3d-dot"></span><span id="g3dStep">01 / 06</span></div>
+              <div id="g3dTitle" class="guide3d-title">Verify 1:1 Print Scale</div>
+              <div id="g3dDesc" class="guide3d-desc"></div>
+            </div>
+            <div id="g3dBadge" class="guide3d-badge mono">10.0 cm Check Bar</div>
+          </div>
+          <div class="guide3d-controls">
+            <div class="guide3d-transport">
+              <button type="button" id="g3dPlayBtn" class="guide3d-play">Pause</button>
+              <input id="g3dScrub" class="guide3d-scrub" type="range" min="0" max="38" step="0.05" value="0" aria-label="3D guide timeline" />
+              <span id="g3dClock" class="guide3d-clock mono">00:00 / 00:38</span>
+              <a class="guide3d-dl" href="./sketch-grid-explainer.mp4" download="sketch-grid-explainer.mp4">MP4</a>
+            </div>
+            <div id="g3dChapters" class="guide3d-chapters">
+              <button type="button" class="chap-btn" data-t="0.0" data-chap="1" data-active="true">01 Verify</button>
+              <button type="button" class="chap-btn" data-t="5.6" data-chap="2" data-active="false">02 Cut</button>
+              <button type="button" class="chap-btn" data-t="11.2" data-chap="3" data-active="false">03 Margins</button>
+              <button type="button" class="chap-btn" data-t="18.2" data-chap="4" data-active="false">04 Cols</button>
+              <button type="button" class="chap-btn" data-t="26.2" data-chap="5" data-active="false">05 Rows</button>
+              <button type="button" class="chap-btn" data-t="32.2" data-chap="6" data-active="false">06 Grid</button>
+            </div>
+          </div>
+        </div>
 
         <!-- Easy Marking Bar (visible only on Marking tab) -->
         <div id="markingBar" class="marking-bar" style="display: none;"></div>
@@ -183,8 +213,10 @@
   <!-- Hidden on screen, printed 1:1 true scale on A4 -->
   <div id="printSheet"></div>
 
+  <script defer src="./vendor/three.min.js"></script>
   <script defer src="./math.js"></script>
   <script defer src="./blueprint.js"></script>
+  <script defer src="./explainer3d.js"></script>
   <script defer src="./app.js"></script>
 </body>
 </html>

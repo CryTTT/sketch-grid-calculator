@@ -66,8 +66,71 @@
     btnExportBlack: document.getElementById("btnExportBlack"),
     btnExportWhite: document.getElementById("btnExportWhite"),
     btnTheme: document.getElementById("btnTheme"),
-    printSheet: document.getElementById("printSheet")
+    printSheet: document.getElementById("printSheet"),
+    stageControls: document.querySelector(".stage-controls"),
+    guide3dWrap: document.getElementById("guide3dWrap"),
+    guide3dGl: document.getElementById("guide3dGl"),
+    g3dStep: document.getElementById("g3dStep"),
+    g3dTitle: document.getElementById("g3dTitle"),
+    g3dDesc: document.getElementById("g3dDesc"),
+    g3dBadge: document.getElementById("g3dBadge"),
+    g3dPlayBtn: document.getElementById("g3dPlayBtn"),
+    g3dScrub: document.getElementById("g3dScrub"),
+    g3dClock: document.getElementById("g3dClock"),
+    g3dChapters: document.getElementById("g3dChapters")
   };
+
+  let g3dController = null;
+  let g3dResSignature = null;
+
+  function fmtClock(sec) {
+    const s = Math.floor(sec);
+    return "00:" + String(s).padStart(2, "0");
+  }
+
+  function ensure3DGuide(res) {
+    if (!window.SketchExplainer3D) return;
+    const sig = [
+      res.inputs.sheetWidthCm,
+      res.inputs.sheetHeightCm,
+      res.inputs.cols,
+      res.inputs.rows,
+      res.squareCm,
+      res.marginLeftCm,
+      res.marginTopCm
+    ].join("|");
+
+    if (g3dController && g3dResSignature === sig) {
+      g3dController.resize();
+      return;
+    }
+
+    const prevTime = g3dController ? g3dController.getTime() : 0;
+    const wasPlaying = g3dController ? g3dController.isPlaying() : true;
+    if (g3dController) g3dController.dispose();
+
+    g3dResSignature = sig;
+    g3dController = window.SketchExplainer3D.create(el.guide3dGl, res, {
+      onUpdateHud: function (info) {
+        el.g3dStep.textContent = info.chapter.step;
+        el.g3dTitle.textContent = info.chapter.title;
+        el.g3dDesc.textContent = info.chapter.desc;
+        el.g3dBadge.textContent = info.badge;
+        el.g3dScrub.value = info.time.toFixed(2);
+        el.g3dClock.textContent = fmtClock(info.time) + " / " + fmtClock(info.duration);
+        el.g3dChapters.querySelectorAll(".chap-btn").forEach(function (b) {
+          b.dataset.active = Number(b.dataset.chap) === info.chapter.id ? "true" : "false";
+        });
+      },
+      onPlayStateChange: function (isPlaying) {
+        el.g3dPlayBtn.textContent = isPlaying ? "Pause" : "Play";
+      }
+    });
+
+    g3dController.resize();
+    g3dController.seek(prevTime);
+    if (wasPlaying) g3dController.play();
+  }
 
   function gcd(a, b) {
     a = Math.abs(Math.round(a));
@@ -250,6 +313,23 @@
 
   function renderStage(res) {
     const isRuler = state.activeTab === "ruler";
+    const is3d = state.activeTab === "guide3d";
+
+    el.svgStage.style.display = is3d ? "none" : "block";
+    el.guide3dWrap.className = is3d ? "guide3d-wrap open" : "guide3d-wrap";
+    el.stageControls.style.display = is3d ? "none" : "flex";
+
+    if (is3d) {
+      requestAnimationFrame(function () {
+        ensure3DGuide(res);
+      });
+      return;
+    }
+
+    if (g3dController && g3dController.isPlaying()) {
+      g3dController.pause();
+    }
+
     el.artToggleWrap.style.display = isRuler ? "none" : "inline-flex";
     el.zeroToggleWrap.style.display = isRuler ? "inline-flex" : "none";
     el.shiftToggleWrap.style.display = isRuler ? "inline-flex" : "none";
@@ -480,6 +560,33 @@
   el.btnTheme.addEventListener("click", function () {
     document.body.classList.toggle("dark");
     update();
+  });
+
+  // 3D Guide Transport Controls
+  el.g3dPlayBtn.addEventListener("click", function () {
+    if (!g3dController) return;
+    if (g3dController.isPlaying()) g3dController.pause();
+    else g3dController.play();
+  });
+
+  el.g3dScrub.addEventListener("input", function () {
+    if (!g3dController) return;
+    g3dController.pause();
+    g3dController.seek(Number(el.g3dScrub.value));
+  });
+
+  el.g3dChapters.querySelectorAll(".chap-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (!g3dController) return;
+      g3dController.seek(Number(btn.dataset.t));
+      if (!g3dController.isPlaying()) g3dController.play();
+    });
+  });
+
+  window.addEventListener("resize", function () {
+    if (g3dController && state.activeTab === "guide3d") {
+      g3dController.resize();
+    }
   });
 
   syncInputs();
