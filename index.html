@@ -50,6 +50,18 @@
             </div>
           </div>
           <div id="railCropWarn" class="rail-crop-warn" role="status" aria-live="polite" aria-atomic="true" style="display: none;"></div>
+          <div id="cropPreview" class="crop-preview" style="display: none;">
+            <div class="crop-preview-title">Crop preview</div>
+            <div id="cropPreviewCanvas" class="crop-preview-canvas">
+              <img id="cropPreviewImg" alt="Reference image crop preview" />
+              <div id="cropCutTop" class="crop-preview-cut" aria-hidden="true"></div>
+              <div id="cropCutBottom" class="crop-preview-cut" aria-hidden="true"></div>
+              <div id="cropCutLeft" class="crop-preview-cut" aria-hidden="true"></div>
+              <div id="cropCutRight" class="crop-preview-cut" aria-hidden="true"></div>
+              <div id="cropKeepArea" class="crop-preview-keep" aria-hidden="true"></div>
+            </div>
+            <div class="crop-preview-caption">Red shading will be cropped. The outlined area will be kept.</div>
+          </div>
         </div>
 
         <!-- Paper Sheet -->

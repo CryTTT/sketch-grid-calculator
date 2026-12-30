@@ -60,6 +60,14 @@
     metricsInline: document.getElementById("metricsInline"),
     cropAlert: document.getElementById("cropAlert"),
     railCropWarn: document.getElementById("railCropWarn"),
+    cropPreview: document.getElementById("cropPreview"),
+    cropPreviewCanvas: document.getElementById("cropPreviewCanvas"),
+    cropPreviewImg: document.getElementById("cropPreviewImg"),
+    cropCutTop: document.getElementById("cropCutTop"),
+    cropCutBottom: document.getElementById("cropCutBottom"),
+    cropCutLeft: document.getElementById("cropCutLeft"),
+    cropCutRight: document.getElementById("cropCutRight"),
+    cropKeepArea: document.getElementById("cropKeepArea"),
     stageTabs: document.getElementById("stageTabs"),
     svgStage: document.getElementById("svgStage"),
     markingBar: document.getElementById("markingBar"),
@@ -516,6 +524,7 @@
         state.manualSquareCm = null;
 
         el.thumbBox.innerHTML = `<img src="${dataUrl}" alt="Reference preview" />`;
+        el.cropPreviewImg.src = dataUrl;
         el.fileTitle.textContent = file.name;
         el.fileMeta.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
         el.btnExportBlack.disabled = false;
@@ -533,6 +542,34 @@
     return Number(value).toLocaleString(undefined, { maximumFractionDigits: 1 });
   }
 
+  function setCropMaskRect(element, left, top, width, height) {
+    element.style.left = `${left}%`;
+    element.style.top = `${top}%`;
+    element.style.width = `${width}%`;
+    element.style.height = `${height}%`;
+  }
+
+  function renderCropPreview(crop) {
+    const imageWidth = state.artImage.naturalWidth;
+    const imageHeight = state.artImage.naturalHeight;
+    const scale = Math.min(el.cropPreview.clientWidth / imageWidth, 160 / imageHeight);
+    const previewWidth = imageWidth * scale;
+    const previewHeight = imageHeight * scale;
+    el.cropPreviewCanvas.style.width = `${previewWidth}px`;
+    el.cropPreviewCanvas.style.height = `${previewHeight}px`;
+
+    const left = (crop.cropX / crop.refWidthPx) * 100;
+    const top = (crop.cropY / crop.refHeightPx) * 100;
+    const width = (crop.cropW / crop.refWidthPx) * 100;
+    const height = (crop.cropH / crop.refHeightPx) * 100;
+
+    setCropMaskRect(el.cropCutTop, 0, 0, 100, top);
+    setCropMaskRect(el.cropCutBottom, 0, top + height, 100, Math.max(0, 100 - top - height));
+    setCropMaskRect(el.cropCutLeft, 0, top, left, height);
+    setCropMaskRect(el.cropCutRight, left + width, top, Math.max(0, 100 - left - width), height);
+    setCropMaskRect(el.cropKeepArea, left, top, width, height);
+  }
+
   function renderCropWarning(res) {
     const hasImage = Boolean(state.artImage);
     const shouldWarn = hasImage && res.refCrop && !res.refCrop.isExactMatch;
@@ -540,6 +577,7 @@
     if (!shouldWarn) {
       el.cropAlert.style.display = "none";
       el.railCropWarn.style.display = "none";
+      el.cropPreview.style.display = "none";
       return;
     }
 
@@ -556,6 +594,8 @@
     el.railCropWarn.className = "rail-crop-warn is-warning";
     el.railCropWarn.textContent = `Crop warning: ${summary}`;
     el.railCropWarn.style.display = "block";
+    el.cropPreview.style.display = "block";
+    renderCropPreview(crop);
   }
 
   function update() {
@@ -572,6 +612,7 @@
       el.cropAlert.textContent = res.errors[0];
       el.cropAlert.style.display = "block";
       el.railCropWarn.style.display = "none";
+      el.cropPreview.style.display = "none";
       el.svgStage.innerHTML = "";
       return;
     }
@@ -742,6 +783,10 @@
     if (state.activeTab === "screen1" || state.lighttableOpen) {
       const res = GM.calculate(state);
       if (res.valid) renderScreen1to1(res);
+    }
+    if (state.artImage && el.cropPreview.style.display !== "none") {
+      const res = GM.calculate(state);
+      if (res.valid) renderCropPreview(res.refCrop);
     }
   });
 
