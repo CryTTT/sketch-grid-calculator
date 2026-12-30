@@ -79,6 +79,23 @@
       (1 - (cropW * cropH) / (refWidthPx * refHeightPx)) * 100,
       2
     );
+    const cutTotalPx = roundClean(
+      croppedAxis === "width"
+        ? refWidthPx - cropW
+        : croppedAxis === "height"
+        ? refHeightPx - cropH
+        : 0,
+      1
+    );
+    const cutPerSidePx = roundClean(cutTotalPx / 2, 1);
+    const cutSides =
+      croppedAxis === "width"
+        ? ["Left", "Right"]
+        : croppedAxis === "height"
+        ? ["Top", "Bottom"]
+        : [];
+    const suggestedCols = Math.max(1, Math.round(rows * refAspect));
+    const suggestedRows = Math.max(1, Math.round(cols / refAspect));
 
     return {
       refWidthPx,
@@ -89,6 +106,11 @@
       isExactMatch,
       croppedAxis,
       croppedPixelsPct,
+      cutTotalPx,
+      cutPerSidePx,
+      cutSides,
+      suggestedCols,
+      suggestedRows,
       cropX: roundClean(cropX, 2),
       cropY: roundClean(cropY, 2),
       cropW: roundClean(cropW, 2),
@@ -306,6 +328,8 @@
 
     const refCrop = computeReferenceCrop(refWidthPx, refHeightPx, cols, rows);
     const pxPerCm = roundClean(refCrop.cropW / gridWidthCm, 2);
+    refCrop.cutTotalCm = pxPerCm > 0 ? roundClean(refCrop.cutTotalPx / pxPerCm, 2) : 0;
+    refCrop.cutPerSideCm = pxPerCm > 0 ? roundClean(refCrop.cutPerSidePx / pxPerCm, 2) : 0;
     const easyMarking = computeEasyMarkingPlan(squareCm, cols, rows, rulerLengthCm);
 
     // Candidate clean square sizes near sMax (for quick comparison)

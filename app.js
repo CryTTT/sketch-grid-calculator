@@ -58,7 +58,8 @@
     rulerSelect: document.getElementById("rulerSelect"),
     sqPills: document.getElementById("sqPills"),
     metricsInline: document.getElementById("metricsInline"),
-    cropPill: document.getElementById("cropPill"),
+    cropAlert: document.getElementById("cropAlert"),
+    railCropWarn: document.getElementById("railCropWarn"),
     stageTabs: document.getElementById("stageTabs"),
     svgStage: document.getElementById("svgStage"),
     markingBar: document.getElementById("markingBar"),
@@ -528,6 +529,35 @@
     reader.readAsDataURL(file);
   }
 
+  function formatCropAmount(value) {
+    return Number(value).toLocaleString(undefined, { maximumFractionDigits: 1 });
+  }
+
+  function renderCropWarning(res) {
+    const hasImage = Boolean(state.artImage);
+    const shouldWarn = hasImage && res.refCrop && !res.refCrop.isExactMatch;
+
+    if (!shouldWarn) {
+      el.cropAlert.style.display = "none";
+      el.railCropWarn.style.display = "none";
+      return;
+    }
+
+    const crop = res.refCrop;
+    const sides = crop.croppedAxis === "width" ? "left and right" : "top and bottom";
+    const perSideCm = formatCropAmount(crop.cutPerSideCm);
+    const perSidePx = formatCropAmount(crop.cutPerSidePx);
+    const totalPx = formatCropAmount(crop.cutTotalPx);
+    const summary = `${crop.croppedPixelsPct}% of image area will be removed · ${perSidePx} px from each ${sides} edge`;
+
+    el.cropAlert.className = "crop-alert is-warning";
+    el.cropAlert.textContent = `Image crop warning: ${crop.croppedPixelsPct}% of the image area will be removed. The grid trims ${totalPx} px total from the ${sides} edges (${perSidePx} px per edge, about ${perSideCm} cm per edge on the grid).`;
+    el.cropAlert.style.display = "block";
+    el.railCropWarn.className = "rail-crop-warn is-warning";
+    el.railCropWarn.textContent = `Crop warning: ${summary}`;
+    el.railCropWarn.style.display = "block";
+  }
+
   function update() {
     const g = gcd(state.refWidthPx, state.refHeightPx);
     const rw = Math.round(state.refWidthPx / g);
@@ -538,18 +568,15 @@
 
     const res = GM.calculate(state);
     if (!res.valid) {
-      el.cropPill.style.display = "inline-flex";
-      el.cropPill.innerHTML = `<span class="dot"></span><span>${res.errors[0]}</span>`;
+      el.cropAlert.className = "crop-alert is-error";
+      el.cropAlert.textContent = res.errors[0];
+      el.cropAlert.style.display = "block";
+      el.railCropWarn.style.display = "none";
       el.svgStage.innerHTML = "";
       return;
     }
 
-    if (!res.refCrop.isExactMatch) {
-      el.cropPill.style.display = "inline-flex";
-      el.cropPill.innerHTML = `<span class="dot"></span><span>Center-cropping ${res.refCrop.croppedPixelsPct}% from image ${res.refCrop.croppedAxis} to preserve perfect ${state.cols}×${state.rows} squares</span>`;
-    } else {
-      el.cropPill.style.display = "none";
-    }
+    renderCropWarning(res);
 
     renderMetrics(res);
     renderSquarePills(res);
